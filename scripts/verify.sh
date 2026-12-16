@@ -6,6 +6,14 @@
 #   --quiet                    only the summary / first failure (saves agent tokens)
 set -u
 cd "$(dirname "$0")/.."
+# Use the project's own tools (ruff, mypy, pytest) even when the shell has no
+# venv active, e.g. a git push from a conda (base) shell via deploy-all.sh.
+if [ -x .venv/bin/ruff ]; then
+  export PATH="$PWD/.venv/bin:$PATH"
+elif ! command -v ruff >/dev/null && command -v uv >/dev/null; then
+  uv venv -q .venv && uv pip install -q --python .venv/bin/python -e ".[dev]" \
+    && export PATH="$PWD/.venv/bin:$PATH"
+fi
 FAST=0; QUIET=0
 for a in "$@"; do case "$a" in --fast) FAST=1;; --quiet) QUIET=1;; esac; done
 
