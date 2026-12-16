@@ -1,7 +1,8 @@
 name: ci
 on:
-  push:
-  pull_request:
+  # Runs only when started by hand (Actions tab > Run workflow). Every push is checked on the computer by .githooks/pre-push.
+  workflow_dispatch:
+
 jobs:
   verify:
     runs-on: ubuntu-latest
